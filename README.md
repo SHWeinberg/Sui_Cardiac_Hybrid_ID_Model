@@ -205,6 +205,6 @@ the maps.
 
 ## Citation
 
-If you use this code, please cite the accompanying article:
+If you use this code, please cite the accompanying paper:
 
-> A hybrid biophysical-neural network model links nanoscale cardiac junctions to tissue conduction. In preparation.
+> Sui R, Liu X, Moise N, Xiu D, Weinberg SH. [A hybrid biophysical-neural network model links nanoscale cardiac junctions to tissue conduction](https://pmc.ncbi.nlm.nih.gov/articles/PMC13803349/). bioRxiv [Preprint]. 2026 Nov 17. doi: [10.64898/2026.11.16.766810](https://doi.org/10.64898/2026.11.16.766810).
