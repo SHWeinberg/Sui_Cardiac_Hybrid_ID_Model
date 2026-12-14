@@ -1,0 +1,95 @@
+# Cable runs of the cablemix dataset; the same 62 runs for every key (mesh x GJ).
+#
+# Format: N_CELLS|RUN_NAME|BCL|NBEATS|STIM_TIMES|T_TOTAL   (one run per row)
+#   N_CELLS      cable length: 50 or 10 cells (one free-running chain, stimulus on cell 1)
+#   RUN_NAME     output stem -> <cable_root>/N<N_CELLS>/FEM<m>/<gj>/<RUN_NAME>.mat
+#   BCL, NBEATS  periodic pacing (BCL ms x NBEATS beats) when STIM_TIMES is empty
+#   STIM_TIMES   explicit stimulus onsets in ms (S1-S2 protocol); empty = periodic
+#   T_TOTAL      simulated time in ms
+# Every run uses dt = 0.002 ms (DT_FACTOR 5), the mesh-derived cleft sub-step count
+# (5 for the six meshes, dtS = 0.0004 ms) and a 0.02 ms save grid.
+#
+# Data row i (comment and blank lines are not counted) is Slurm array task i of
+# the cable step: rows 1-16 are the 50-cell runs, rows 17-62 the 10-cell runs.
+#
+# Roles in the 120k recipe (FML/01_data_generation/cablemix120_plan.json):
+#   training     the periodic runs BCL1000_nb3, BCL400_nb4, BCL250_nb4, BCL220_nb5,
+#                BCL180_nb5, BCL150_nb5 and every S1S2 run, at both lengths
+#   held out     BCL300_nb4: validation (50 cells) and test (both lengths)
+#                BCL200_nb5: test (both lengths; the 2:1 conduction case)
+#   template     the first 400 ms of the 10-cell BCL400_nb4 run are the AP template
+#                of the pair clamp for the keys marked n10 in vc_keys.txt
+#
+# S1-S2 rule: S1S2_ci<ci> paces three S1 beats at 0, 400 and 800 ms and the
+# premature S2 at 800 + ci ms: BCL 400, NBEATS 0, STIM_TIMES 0,400,800,800+ci,
+# T_TOTAL 1200 + ci.
+
+# --- 50 cells, periodic (8) ---
+50|BCL1000_nb3|1000|3||3000
+50|BCL400_nb4|400|4||1600
+50|BCL250_nb4|250|4||1000
+50|BCL220_nb5|220|5||1100
+50|BCL180_nb5|180|5||900
+50|BCL150_nb5|150|5||750
+50|BCL300_nb4|300|4||1200
+50|BCL200_nb5|200|5||1000
+
+# --- 50 cells, S1-S2 (8) ---
+50|S1S2_ci200|400|0|0,400,800,1000|1400
+50|S1S2_ci220|400|0|0,400,800,1020|1420
+50|S1S2_ci240|400|0|0,400,800,1040|1440
+50|S1S2_ci250|400|0|0,400,800,1050|1450
+50|S1S2_ci260|400|0|0,400,800,1060|1460
+50|S1S2_ci280|400|0|0,400,800,1080|1480
+50|S1S2_ci300|400|0|0,400,800,1100|1500
+50|S1S2_ci340|400|0|0,400,800,1140|1540
+
+# --- 10 cells, periodic (8) ---
+10|BCL1000_nb3|1000|3||3000
+10|BCL400_nb4|400|4||1600
+10|BCL300_nb4|300|4||1200
+10|BCL250_nb4|250|4||1000
+10|BCL220_nb5|220|5||1100
+10|BCL180_nb5|180|5||900
+10|BCL150_nb5|150|5||750
+10|BCL200_nb5|200|5||1000
+
+# --- 10 cells, S1-S2 (38) ---
+10|S1S2_ci200|400|0|0,400,800,1000|1400
+10|S1S2_ci220|400|0|0,400,800,1020|1420
+10|S1S2_ci236|400|0|0,400,800,1036|1436
+10|S1S2_ci238|400|0|0,400,800,1038|1438
+10|S1S2_ci240|400|0|0,400,800,1040|1440
+10|S1S2_ci242|400|0|0,400,800,1042|1442
+10|S1S2_ci244|400|0|0,400,800,1044|1444
+10|S1S2_ci246|400|0|0,400,800,1046|1446
+10|S1S2_ci248|400|0|0,400,800,1048|1448
+10|S1S2_ci250|400|0|0,400,800,1050|1450
+10|S1S2_ci252|400|0|0,400,800,1052|1452
+10|S1S2_ci254|400|0|0,400,800,1054|1454
+10|S1S2_ci256|400|0|0,400,800,1056|1456
+10|S1S2_ci258|400|0|0,400,800,1058|1458
+10|S1S2_ci260|400|0|0,400,800,1060|1460
+10|S1S2_ci262|400|0|0,400,800,1062|1462
+10|S1S2_ci264|400|0|0,400,800,1064|1464
+10|S1S2_ci266|400|0|0,400,800,1066|1466
+10|S1S2_ci268|400|0|0,400,800,1068|1468
+10|S1S2_ci270|400|0|0,400,800,1070|1470
+10|S1S2_ci272|400|0|0,400,800,1072|1472
+10|S1S2_ci274|400|0|0,400,800,1074|1474
+10|S1S2_ci276|400|0|0,400,800,1076|1476
+10|S1S2_ci280|400|0|0,400,800,1080|1480
+10|S1S2_ci285|400|0|0,400,800,1085|1485
+10|S1S2_ci290|400|0|0,400,800,1090|1490
+10|S1S2_ci295|400|0|0,400,800,1095|1495
+10|S1S2_ci300|400|0|0,400,800,1100|1500
+10|S1S2_ci310|400|0|0,400,800,1110|1510
+10|S1S2_ci320|400|0|0,400,800,1120|1520
+10|S1S2_ci330|400|0|0,400,800,1130|1530
+10|S1S2_ci340|400|0|0,400,800,1140|1540
+10|S1S2_ci350|400|0|0,400,800,1150|1550
+10|S1S2_ci360|400|0|0,400,800,1160|1560
+10|S1S2_ci370|400|0|0,400,800,1170|1570
+10|S1S2_ci380|400|0|0,400,800,1180|1580
+10|S1S2_ci390|400|0|0,400,800,1190|1590
+10|S1S2_ci400|400|0|0,400,800,1200|1600

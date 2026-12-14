@@ -1,0 +1,19 @@
+# FML part of the package (data generation, training, evaluation): Python 3.11.
+# Pinned to the versions that produced the published data sets, maps and evaluation.
+#  - numpy and scipy: the numpy Generator streams (integers, choice, permutation) select the
+#    bursts, and scipy resamples the FEM data (PCHIP) and reads the pair-clamp cases (loadmat).
+#    With these versions the NPZ files are byte-identical to the published ones.
+#  - h5py reads the FEM cable runs (MATLAB -v7.3); matplotlib draws the evaluation figures.
+#  - torch: training is bitwise reproducible only on the same torch / GPU stack (production:
+#    the CUDA 12.8 build 2.8.0+cu128 on NVIDIA A100; install that build from the PyTorch
+#    package index if pip selects another one).  The teacher-forced evaluation runs on the
+#    CPU with one thread.
+#  - numba only speeds up the h*j kernel of data_processing.py; without it the pure-Python
+#    fallback gives the same values, much more slowly.
+#  - MATLAB R2024a (Part 1, Dataset_generation) is not a pip dependency; see README.md.
+numpy==2.2.6
+scipy==1.16.1
+h5py==3.14.0
+numba==0.61.2
+torch==2.8.0
+matplotlib==3.10.6

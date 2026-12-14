@@ -1,0 +1,27 @@
+{
+  "best_losses": {
+    "train": 2.964479770635747e-10,
+    "val": 8.075172227699123e-11
+  },
+  "checkpoints": {
+    "best_train": {
+      "path": "FEM1_GJstrong_VC_cablemix120_hj_nm12_nr5_dt0p02_FNN_hid80-80-80-80_scratch_seed4_best_train.pth",
+      "sha256": "29161d5534ad502f694368bf5c59a981521e7e9d797729956a5501d998f331c0"
+    },
+    "best_val": {
+      "path": "FEM1_GJstrong_VC_cablemix120_hj_nm12_nr5_dt0p02_FNN_hid80-80-80-80_scratch_seed4_best_val.pth",
+      "sha256": "b799677abff245187edc73bdf2958495c11451caa0c14c1daf597a367e1f2a6b"
+    }
+  },
+  "completed_at": "2026-10-14T19:07:02",
+  "dt_fml_ms": 0.02,
+  "epochs_completed": 60000,
+  "gj_coupling": "strong",
+  "log_file": "training_log_cablemix120_hj_nm12_nr5_dt0p02_scratch_seed4_FNN_20261014_190000.txt",
+  "mesh_idx": 1,
+  "model_name": "FEM1_GJstrong_VC_cablemix120_hj_nm12_nr5_dt0p02_FNN_hid80-80-80-80_scratch_seed4",
+  "num_memory": 12,
+  "num_recurrent": 5,
+  "run_type": "base",
+  "schema_version": 1
+}

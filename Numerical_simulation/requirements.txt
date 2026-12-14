@@ -1,0 +1,28 @@
+# Numerical_simulation (fml_tissue): ORd11 cells joined by FML junction maps (cables, sheets, blocks).
+# Python 3.11:
+#
+#   python3.11 -m venv <venv>
+#   <venv>/bin/pip install -r Numerical_simulation/requirements.txt
+#
+# With these pins the 1-D results are reproducible bit for bit on the same CPU type; on other CPUs or versions
+# they agree to round-off (same activation pattern).
+#
+# Optional (not installed by this file):
+#   torch==2.8.0, CUDA 12.8 build: the 3-D GPU engine (run3d_gpu; NVRTC through torch.cuda._compile_kernel)
+#       pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+#   jax[cuda12]==0.10.2 (or jax[cuda13]==0.10.2): JAX on an NVIDIA GPU (the 2-D example with DEVICE=gpu, run3d), in
+#   its own venv; the implicit full-size 3-D block needs an A100/H100-class GPU for float64
+#       pip install -r Numerical_simulation/requirements.txt "jax[cuda12]==0.10.2"
+#   pyvista: the 3-D renderings (render3d)
+
+jax==0.10.2
+jaxlib==0.10.2
+numpy==2.2.6
+scipy==1.16.1
+ml_dtypes==0.6.0
+opt_einsum==3.4.0
+h5py==3.14.0
+matplotlib==3.10.6
+pillow==11.3.0
+imageio==2.38.0
+imageio-ffmpeg==0.6.0

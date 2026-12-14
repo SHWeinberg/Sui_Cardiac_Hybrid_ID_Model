@@ -1,0 +1,40 @@
+# CV references of the CV-BCL (restitution) curves; the same 18 runs for every key (mesh x GJ).
+#
+# Format: one BCL in ms per row.  Data row i (comment and blank lines are not
+# counted) is Slurm array task i of the cv_reference step.
+#   -> <cv_root>/<Strong|Weak>/FEM<m>/cv_BCL<BCL>.mat   (main_function/run_cv_restitution.m)
+#
+# Fixed settings of every run (the settings of the published references):
+#   N_CELLS 50      one free-running chain, stimulus on cell 1 (ORd11 default: 50 uA/uF for 2 ms)
+#   NBEATS 5        T = 5 x BCL; the curves use the CV of beat 5
+#   DT_FACTOR 5     dual step: 0.002 ms in the first 50 ms after each beat onset and
+#                   0.02 ms for the rest of each cycle; the cleft sub-step count is
+#                   derived from the mesh for each of the two steps
+#   CV cells        11 -> 41 (1-based), dx = 0.3 cm
+#   CV              first upward crossing of 0 mV, linearly interpolated within the
+#                   time step, tracked at every step (cv_thr_all)
+#   capture         every cell 11..41 reaches dV/dt >= 10 mV/ms (DVDT_MIN 10) and a
+#                   peak voltage above 0 mV
+#   traces          not saved (CV, capture and activation times only)
+#
+# Cost (MATLAB, one core): 1.7 h (BCL 200) to 4.7 h (BCL 1000) per run, about
+# 41-57 core-hours per key.
+
+1000
+900
+800
+700
+600
+500
+400
+300
+290
+280
+270
+260
+250
+240
+230
+220
+210
+200

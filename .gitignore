@@ -1,0 +1,45 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+.ipynb_checkpoints/
+
+# Generated data, checkpoints, figures, videos and logs, wherever they appear
+# (the example folders and $FML_WORK_DIR receive the outputs of the runs)
+*.npz
+*.npy
+*.pth
+*.mat
+*.png
+*.pdf
+*.mp4
+*.lock
+*.out
+*.err
+*.log
+slurm-*.out
+runs/
+work/
+logs/
+
+# Shipped inputs: the six FEM meshes and the three archived AP templates
+!/Dataset_generation/data/meshes/FEMDATA_*.mat
+!/Dataset_generation/data/templates/FEMDATA_*.mat
+
+# Shipped models: the best_val and best_train checkpoints of every map
+!/models/*/*_best_val.pth
+!/models/*/*_best_train.pth
+
+# Figures of the README
+!/docs/images/*.png
+
+# Paper figures: the reduced data file of every figure, the source images of Figure 1 and the final figures
+!/FML_paper_figures/*.png
+!/FML_paper_figures/*/*.png
+!/FML_paper_figures/*/*.npz
+
+# Editor and OS files
+*.asv
+.DS_Store
+Thumbs.db

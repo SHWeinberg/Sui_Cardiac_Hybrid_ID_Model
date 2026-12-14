@@ -1,0 +1,31 @@
+{
+ "_comment": "cablemix120: the training recipe of every key FEM<m> x strong/weak (generate_cablemix_data.py). Every FEM input is a MATLAB run at the fixed step dt 0.002 ms (cleft sub-step dtS 0.0004 ms), saved every 0.02 ms. Item roots are relative to CABLE_ROOT: an item reads <CABLE_ROOT>/<root>/FEM<m>/<gj>/<glob>, where N50 holds the 50-cell and N10 the 10-cell cable runs. 120,000 train bursts = 100,000 cable bursts + 20,000 pair-clamp VC bursts. Cable bursts: 50-cell S1S2 30,000 (s2 window, 8 files x 3750) + 50-cell periodic 6 x 6250 + 10-cell S1S2 13,750 (s2 window, 38 files: the first 32 files in sorted order give 362 bursts, the last 6 give 361) + 10-cell periodic 6 x 3125. A source's bursts are spread evenly over its junctions; per junction, 30 % of them start among the 15 % most active start positions (the largest activity |dIcleft| / q95 + 0.25 |dCtrl| / q95 in the predicted part of the burst, Ctrl = phi and 100 h*j) and the rest anywhere in the window. s2 window: burst starts in [last onset - pre_ms - L dt, last onset + post_ms), L the burst length, the last onset being the premature S2 stimulus. VC bursts: 'vc' draws n bursts from the train set of the named data set of the same key (s1s2pair_hj, built by generate_vc_data.py). Validation: 50 bursts from the held-out 50-cell BCL300_nb4 (one burst per junction, junction 0 two), beats 2-4 only: window s2 with pre_ms 600 and post_ms 300 around the last onset at 900 ms, so the burst starts lie in [298.68, 1198.68] ms. The first 300.00 ms of BCL300_nb4 are identical to the training runs BCL400_nb4 and BCL1000_nb3 (same rest state and first stimulus; they first differ at 300.02 ms), so a whole-run window would put about 25 % of the validation bursts on training trajectories. Test: 36 complete rollouts of 600 ms from t = 0: 10-cell BCL300_nb4 and BCL200_nb5 (all 9 junctions each) and 50-cell BCL300_nb4 and BCL200_nb5 (junctions 0 1 2 5 12 24 36 47 48 each). held_out: BCL300_nb4 (validation and test) and BCL200_nb5 (test, the 2:1 conduction case) are never matched by a train glob, at both lengths. expect: dt_ms is the FEM time step, checked against meta.dt of every input run, and dt_save_ms against meta.dt_save; the burst counts are checked before (plan sums) and after the build (QA report).",
+ "train": [
+  {"root": "N50", "glob": "S1S2_ci*.mat",    "n": 30000, "window": "s2", "pre_ms": 60.0, "post_ms": 340.0, "n_cells": 50, "n_files": 8},
+  {"root": "N50", "glob": "BCL1000_nb3.mat", "n": 6250,  "window": "all", "n_cells": 50},
+  {"root": "N50", "glob": "BCL400_nb4.mat",  "n": 6250,  "window": "all", "n_cells": 50},
+  {"root": "N50", "glob": "BCL250_nb4.mat",  "n": 6250,  "window": "all", "n_cells": 50},
+  {"root": "N50", "glob": "BCL220_nb5.mat",  "n": 6250,  "window": "all", "n_cells": 50},
+  {"root": "N50", "glob": "BCL180_nb5.mat",  "n": 6250,  "window": "all", "n_cells": 50},
+  {"root": "N50", "glob": "BCL150_nb5.mat",  "n": 6250,  "window": "all", "n_cells": 50},
+  {"root": "N10", "glob": "S1S2_ci*.mat",    "n": 13750, "window": "s2", "pre_ms": 60.0, "post_ms": 340.0, "n_cells": 10, "n_files": 38},
+  {"root": "N10", "glob": "BCL1000_nb3.mat", "n": 3125,  "window": "all", "n_cells": 10},
+  {"root": "N10", "glob": "BCL400_nb4.mat",  "n": 3125,  "window": "all", "n_cells": 10},
+  {"root": "N10", "glob": "BCL250_nb4.mat",  "n": 3125,  "window": "all", "n_cells": 10},
+  {"root": "N10", "glob": "BCL220_nb5.mat",  "n": 3125,  "window": "all", "n_cells": 10},
+  {"root": "N10", "glob": "BCL180_nb5.mat",  "n": 3125,  "window": "all", "n_cells": 10},
+  {"root": "N10", "glob": "BCL150_nb5.mat",  "n": 3125,  "window": "all", "n_cells": 10}
+ ],
+ "vc": [
+  {"dataset": "s1s2pair_hj", "n": 20000}
+ ],
+ "val": {"root": "N50", "glob": "BCL300_nb4.mat", "window": "s2", "pre_ms": 600.0, "post_ms": 300.0, "n_cells": 50},
+ "test": [
+  {"root": "N10", "glob": "BCL300_nb4.mat", "t0_ms": 0.0, "horizon_ms": 600.0, "junctions": "all", "n_cells": 10},
+  {"root": "N10", "glob": "BCL200_nb5.mat", "t0_ms": 0.0, "horizon_ms": 600.0, "junctions": "all", "n_cells": 10},
+  {"root": "N50", "glob": "BCL300_nb4.mat", "t0_ms": 0.0, "horizon_ms": 600.0, "junctions": [0, 1, 2, 5, 12, 24, 36, 47, 48], "n_cells": 50},
+  {"root": "N50", "glob": "BCL200_nb5.mat", "t0_ms": 0.0, "horizon_ms": 600.0, "junctions": [0, 1, 2, 5, 12, 24, 36, 47, 48], "n_cells": 50}
+ ],
+ "held_out": ["BCL300_nb4.mat", "BCL200_nb5.mat"],
+ "expect": {"dt_ms": 0.002, "dt_save_ms": 0.02, "train_bursts": 120000, "vc_bursts": 20000, "val_bursts": 50, "test_rollouts": 36}
+}

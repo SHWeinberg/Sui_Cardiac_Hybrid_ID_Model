@@ -1,0 +1,34 @@
+# Pair-clamp VC cases of the 12 keys (mesh x GJ).
+#
+# Format: MESH|GJ|BASE_SEED|TEMPLATE|SHA256   (one key per row)
+#   BASE_SEED  case k (k = 1..300) is built from protocol seed BASE_SEED + k; an
+#              independent second cell uses BASE_SEED + 1e6 + k
+#              (build_s1s2_pair_commands.m).  Each file stores protocol_seed.
+#   TEMPLATE   the AP template recording, FEMDATA_<m>mat_<G>GJ_BCL_400.mat (G = Strong | Weak):
+#     n10       cut by the template step from the first 400 ms of the 10-cell
+#               BCL400_nb4 cable run of the same key (DT_FACTOR 5) and written to
+#               <vc_root>/templates/; SHA256 is '-'.
+#     archived  the recording shipped in data/templates/ (or the folder given as
+#               archived_template_dir / ARCHIVED_TEMPLATE_DIR).  The vc step
+#               refuses a file whose sha256 differs from SHA256.  These three
+#               recordings differ from n10 templates (the FEM1 files are single
+#               400-ms beats computed at dt 0.005 ms; the FEM46 strong file has
+#               no Iion); the FEM1 and FEM46 strong cases, NPZ and maps are
+#               reproduced exactly only with them.
+#
+# Every key has 300 cases (ids 1-300; 30 Slurm array tasks of 10 cases).  Two
+# cases fail the command-slope check (> 5000 mV/ms) deterministically: FEM16
+# weak case 82 and FEM31 weak case 95, so those keys keep 299.
+
+1|strong|210000000|archived|5fc23854e4162992b74438603194930700e869e2827230335c29eed7358447da
+1|weak|220000000|archived|307cd51b382ff305e23902fde21db9492ac3cce5598cfef43faaa270f2876bb4
+46|strong|230000000|archived|f844e32e84cd873ebcc6f1a5959a0cd45acd98f04271d026b99251c1d8eed934
+46|weak|240000000|n10|-
+10|strong|250000000|n10|-
+10|weak|260000000|n10|-
+16|strong|270000000|n10|-
+16|weak|280000000|n10|-
+31|strong|290000000|n10|-
+31|weak|300000000|n10|-
+37|strong|310000000|n10|-
+37|weak|320000000|n10|-

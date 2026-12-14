@@ -1,0 +1,12 @@
+rhythm CCCCCCCCCC (C every cell excited, N not initiated, R regional block, B block; lower case = cells excited twice), 2430/2430 ms, 0.852 s per simulated ms
+ beat  onset  cycle cls  notexc_in  notexc_out  twice  reg_first  backward  maxx
+    1      0    350   C         0          0      0      18.0     0.00    99
+    2    350    300   C         0          0      0      19.0     0.00    99
+    3    650    270   C         0          0      0      19.0     0.00    99
+    4    920    250   C         0          0      0      19.0     0.00    99
+    5   1170    230   C         0          0      0      20.0     0.00    99
+    6   1400    210   C         0          0      0      21.0     0.00    99
+    7   1610    205   C         0          0      0      22.0     0.00    99
+    8   1815    205   C         0          0      0      22.0     0.00    99
+    9   2020    205   C         0          0      0      22.0     0.00    99
+   10   2225    205   C         0          0      0      22.0     0.00    99

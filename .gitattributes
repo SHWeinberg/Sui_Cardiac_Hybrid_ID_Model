@@ -1,0 +1,11 @@
+# Text files are stored with LF line endings (the shell scripts must run under Linux bash)
+* text=auto eol=lf
+*.sh text eol=lf
+
+# Binary inputs, checkpoints and figures
+*.mat binary
+*.pth binary
+*.png binary
+*.npz binary
+*.npy binary
+*.mp4 binary
