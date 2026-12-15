@@ -19,8 +19,8 @@ pass --threads to the simulation only when THREADS is set (by default their runs
 Exit status (all commands): 0 ok, 1 failed, 2 configuration error, 3 manifest mismatch (a checkpoint does not
 match its key or its training manifest), 4 stopped on divergence (outputs kept).
 
-No bytecode is written into the package (sys.dont_write_bytecode).  Outputs go to the folder given on the command
-line (the example scripts: their own folder), else to $FML_SIM_DIR, else to Numerical_simulation/runs/.
+Outputs go to the folder given on the command line (the example scripts: their own folder), else to
+$FML_SIM_DIR, else to Numerical_simulation/runs/.
 """
 import os
 import runpy

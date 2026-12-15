@@ -36,8 +36,6 @@ from pathlib import Path
 
 import numpy as np
 
-# The package holds code only: never write bytecode caches into it, however this
-# script is started (python -I ignores PYTHONDONTWRITEBYTECODE).
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # FML/: config.py
 

@@ -31,7 +31,7 @@ the setting changes nothing.
 """
 import sys
 
-sys.dont_write_bytecode = True        # no __pycache__ inside the package, also when imported without numsim.py
+sys.dont_write_bytecode = True
 
 import jax  # noqa: E402
 

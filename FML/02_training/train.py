@@ -44,8 +44,6 @@ from pathlib import Path
 import numpy as np
 import torch
 
-# The package holds code only: never write bytecode caches into it, also when
-# PYTHONDONTWRITEBYTECODE is not set.
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # FML/: config.py, model.py

@@ -93,8 +93,6 @@ import sys
 import time
 from pathlib import Path
 
-# The package holds code only: never write bytecode caches into it, however this script is started (python -I
-# ignores PYTHONDONTWRITEBYTECODE).  The children of the parallel driver run this file and set the same flag.
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # DEFAULT_SEEDS, GJ_LABEL, GEOMETRY_NM (the junction geometry that labels the figures), seeds_suffix and

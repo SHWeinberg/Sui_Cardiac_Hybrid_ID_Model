@@ -63,8 +63,6 @@ import h5py
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-# The package holds code only: never write bytecode caches into it, however this
-# script is started (python -I ignores PYTHONDONTWRITEBYTECODE).
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # FML/: config.py

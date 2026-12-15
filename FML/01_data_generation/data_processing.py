@@ -221,17 +221,9 @@ def dataset_metadata(dt_ms):
     return {"dt_ms": np.array(float(dt_ms), dtype=np.float64)}
 
 
-# ======================================================================
-# Pair-clamp cases: a folder of per-case .mat files
-# ======================================================================
+# Pair-clamp case files
 def list_case_files(folder, pattern):
-    """Return the direct child files of `folder` that match `pattern`, sorted.
-
-    Non-recursive: subdirectories are ignored, and only regular files (not
-    symlinks) matching ``folder/pattern`` are accepted.  ``os.scandir`` returns
-    the entry type with the listing, so no ``stat()`` per file is needed (each
-    one is a metadata round trip on a parallel filesystem).
-    """
+    """Return matching case files in sorted order."""
     with os.scandir(folder) as entries:
         files = sorted(
             entry.path for entry in entries
