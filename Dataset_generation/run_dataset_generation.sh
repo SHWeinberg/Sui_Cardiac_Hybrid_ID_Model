@@ -1,5 +1,4 @@
 #!/bin/bash
-# =============================================================================
 # Part 1, the FEM dataset (MATLAB).
 #
 # Runs Dataset_generation/generate_cablemix_dataset.m for the selected keys
@@ -86,7 +85,6 @@
 #   sbatch --export=ALL,MESHES=10,GJS=strong,STEP=cv_reference --array=1-18 -c 1 --mem=8G \
 #          -t 06:00:00 -o "$FML_WORK_DIR/logs/fem_cv_%A_%a.out" --wrap "bash $S"
 # Add your site's account and partition options to every sbatch line.
-# =============================================================================
 set -euo pipefail
 
 die() { echo "ERROR: $*" >&2; exit 2; }

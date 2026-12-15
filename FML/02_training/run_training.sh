@@ -1,5 +1,4 @@
 #!/bin/bash
-# =============================================================================
 # run_training.sh -- train FML flow maps (stage 3 of 4): one train.py process
 # per model, all processes on one GPU (with a private CUDA MPS daemon when
 # several share it).
@@ -73,7 +72,6 @@
 # (the checkpoints hold no RNG state).  The published maps were trained in
 # resumed 1-h segments, so a new run reproduces their weights bit for bit only
 # up to the first resume; their sha256 are recorded in <model>_complete.json.
-# =============================================================================
 set -euo pipefail
 
 PYTHON=${PYTHON:-python}

@@ -48,5 +48,4 @@ OUTSIDE_MESH=1                       # mesh outside the disk: 1 = dp/dip 10/10 n
 INSIDE_MESH=1                        # mesh of the disk: 1 = dp/dip 10/10 nm, as outside (no region)
 GJ=weak                                # gap-junction coupling: weak = reduced (73.5 nS)
 FIG_TITLE="Homogeneous sheet: mesh 1 at every junction, reduced coupling"
-# =======================================================================================================================
 source "$(dirname -- "${BASH_SOURCE[0]}")/../run_case.sh"

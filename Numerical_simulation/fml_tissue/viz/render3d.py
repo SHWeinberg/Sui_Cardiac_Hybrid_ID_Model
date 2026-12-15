@@ -10,10 +10,8 @@ Two linked views, oblique camera from the front-left, above the block:
   right  the excited tissue (V > -40 mV) as a smooth closed isosurface, the slow region as a translucent shell,
          the block as an outline.  In a blocked beat the excitation wraps round an empty region.
 Writes ``tissue3d_3d_pyvista.mp4`` (1 ms of simulation per frame) and, with --still, ``render3d_pyvista_stills.png``
-into ``--out-dir`` (default: the run folder).  The video frames carry the clock, the colour bar, the probe cells
-and the axis labels of the trace panel, in large type; ``--full-text`` restores the older frame, which also named
-what the two views show, the two regions and the pacing of the beat, in smaller type.  ``--still auto`` = the onset of the last
-paced beat + 10, 25, 40, 60 and 85 ms (BCL 225 ms x 6 beats: 1135 1150 1165 1185 1210 ms).
+into ``--out-dir`` (default: the run folder). ``--full-text`` adds view, region and pacing labels. ``--still auto``
+uses the onset of the last paced beat + 10, 25, 40, 60 and 85 ms (BCL 225 ms x 6 beats: 1135 1150 1165 1185 1210 ms).
 
 With ``--probes x y z [x y z ...]`` (cell indices) the probe cells are drawn as coloured, numbered spheres in both
 views and a panel with their voltage traces and a moving time cursor is added under the two views, as in the 2-D
@@ -45,16 +43,10 @@ SURFACE = "#fcfcfb"
 CATEGORICAL = ["#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#4a3aa7", "#e34948", "#52514e"]
 AUTO_STILLS_MS = (10.0, 25.0, 40.0, 60.0, 85.0)          # after the onset of the last paced beat
 
-# Text of the video (``--full-text`` restores the older, smaller and wordier frame).  A video carries only what
-# cannot be read off the picture: the clock, the colour bar, the probe cells and the axis labels of the trace
-# panel.  What the two views show, which region is which and how the run was paced belongs in the caption of the
-# video, not burnt into all 821 frames.  The sizes are for the 1808 px wide frame.
+# Video labels are matched to viz/video2d.py.  Sizes are for the 1808 px frame.
 VIDEO_FONT = {"clock": 16, "bar_title": 18, "bar_label": 15, "probe": 18,
               "axis": 12, "tick": 10, "legend": 11, "beat": 10}
-# The clock sits in the strip between the bottom of the block and the bottom of the render (about 30 px of the
-# 768 px window), so it is placed by pixel rather than with "lower_left": that keeps a left margin, which a
-# large font loses, and keeps the text clear of the block above it.  Raise --window height before VIDEO_FONT
-# ["clock"], or the clock starts to overlap the render.
+# Clock position in the footer strip below the block.
 CLOCK_POSITION = (20, 5)
 STILL_FONT = {"axis": 9, "tick": 8, "legend": 9, "beat": 8}
 

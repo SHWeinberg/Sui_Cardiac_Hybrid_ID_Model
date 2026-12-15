@@ -1,40 +1,5 @@
 #!/usr/bin/env python3
-"""Pair-clamp VC cases -> the s1s2pair_hj burst set of one key (FEM<m>, strong | weak).
-
-Input: the pair-clamp cases of the MATLAB vc step (Dataset_generation),
-    <VC_ROOT>/FEM<m>/<gj>/FEM<m>_s1s2_pair_case_<id>.mat        id = 1..300
-one two-cell junction per file (400 ms saved every 0.02 ms) with its protocol
-event times.  Every case is resampled onto the 0.02 ms grid (PCHIP), and h*j of
-both cells is reconstructed from the clamped voltages (ORd11, Rush-Larsen).
-The files are split by trajectory:
-    test   20 files (default_rng(43)), each kept as one complete trajectory
-    val    round(0.15 * n) of the other files (default_rng(44)), 20 bursts each
-    train  every remaining file, 100 bursts each
-Half of a file's bursts lie inside [event - 1 ms, event + 40 ms] of a randomly
-chosen protocol event, the rest start uniformly.  Every file, test and val files
-included, draws its (train, val) seed pair from default_rng(42) in sorted file
-order, so the bursts depend only on the set of case files.
-
-Output, in FML_DATA_DIR (names from config.py):
-    {train,val,test}_data_FEM<m>_GJ<gj>_s1s2pair_hj_nm50_nr5_dt0p02.npz
-    qoi   [N, 2, L]       Icleft, left / right side of the junction
-    ctrl  [N, 4, L + 1]   phi_L, phi_R, 100*hj_L, 100*hj_R (one sample longer: Ctrl-now)
-    L = 56 (train: 50 memory + 1 + 5 steps), 66 (val: 50 + 1 + 15), 20000 (test)
-The train file is the VC input of generate_cablemix_data.py.
-
-Usage:
-    python generate_vc_data.py --mesh 10 --gj strong [--overwrite] [--min-cases 285]
-Environment:
-    FML_WORK_DIR      runtime base folder (or FML_DATA_DIR for the NPZ)
-    VC_ROOT           pair-clamp case root (default $FML_WORK_DIR/fem/vc_cases);
-                      read only when the NPZ must be built
-    DATAGEN_WORKERS   threads that read the case files (default 32).  Reading is
-                      latency-bound on a parallel filesystem; every random draw
-                      stays on the main thread in file order, so the output is
-                      identical for any value.
-If all three NPZ exist, the step prints 'exists, skipped' and exits 0.  A usage or
-configuration error (e.g. FML_WORK_DIR missing or inside the package) exits 2.
-"""
+"""Build s1s2pair_hj data sets from pair-clamp voltage-clamp cases."""
 import argparse
 import os
 import re
@@ -141,13 +106,7 @@ def _burst_starts(L, source_len, n, seed, events_ms):
 
 
 def _iter_loaded(files, workers, chunk):
-    """Yield (f_idx, fpath, payload) in strict file order.
-
-    Reading a case file is dominated by filesystem latency, so the files are
-    loaded ahead on a thread pool.  pool.map yields in submission order and
-    re-raises a worker's exception here, in the main thread, so the first
-    unreadable file stops the run.
-    """
+    """Yield loaded case files in input order."""
     with ThreadPoolExecutor(max_workers=workers) as pool:
         for base in range(0, len(files), chunk):
             block = files[base:base + chunk]
@@ -441,10 +400,7 @@ def main(argv=None):
         "ctrl_scale_factor": np.array(1.0, dtype=np.float64),
     }
 
-    # Write all three to <name>.<pid>.tmp.npz and rename them only when every
-    # file is complete, so an interrupted run never leaves a truncated NPZ under
-    # a name config.py loads.  np.savez stores fixed zip member dates, so the
-    # bytes depend only on the arrays.
+    # Write temporary archives, then rename after all three are complete.
     os.makedirs(config.DATA_DIR, exist_ok=True)
     tmp = {k: f"{p[:-len('.npz')]}.{os.getpid()}.tmp.npz" for k, p in outputs.items()}
     try:

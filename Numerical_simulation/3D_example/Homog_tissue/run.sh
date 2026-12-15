@@ -62,5 +62,4 @@ PROBE_NAMES=("outside, before the ellipsoid site"
              "ellipsoid site, distal"
              "side corridor"
              "thin layer above the ellipsoid site")
-# =======================================================================================================================
 source "$(dirname -- "${BASH_SOURCE[0]}")/../run_case.sh"

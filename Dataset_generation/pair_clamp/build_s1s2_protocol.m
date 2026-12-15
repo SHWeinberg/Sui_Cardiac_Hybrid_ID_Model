@@ -119,7 +119,6 @@ meta.event_types = cellfun(@(e) string(e.type), meta.events);
 meta.event_phases = cellfun(@(e) string(e.phase), meta.events);
 end
 
-% ============================================================================
 function [V, e] = add_ap(V, t, e, tpl, base)
 tp = tpl.(e.template);
 e.V_on = V(max(1, round(e.t_on / (t(2)-t(1))) + 1));

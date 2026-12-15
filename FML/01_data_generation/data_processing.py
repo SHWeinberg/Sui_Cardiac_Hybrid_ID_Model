@@ -1,20 +1,4 @@
-"""Helpers shared by the burst generators of FML/01_data_generation.
-
-    interpolate_data_matrix   PCHIP resampling of a time-first array onto a new time grid
-    extract_bursts            bursts of one junction (adjacent cell pair) at given starts
-    extract_qoi_ctrl_bursts   QoI and Ctrl bursts on the aligned Ctrl-now contract
-    dataset_metadata          the dt_ms member written into every NPZ
-    list_case_files           the pair-clamp case files of one folder
-    load_case_mat             one pair-clamp case as time-first arrays
-    ina_availability          ORd11 INa availability h*j reconstructed from a voltage trace
-
-A pair-clamp case <VC_ROOT>/FEM<m>/<gj>/FEM<m>_s1s2_pair_case_<id>.mat (MATLAB -v7, written
-by Dataset_generation/pair_clamp/run_s1s2_pair_dataset.m) holds one two-cell junction:
-    t            (1, Nt)        sample times [ms]
-    phi_axial    (2, Nt)        axial potentials of the two cells [mV]   -> Ctrl
-    Icleft       (2, 1, Nt)     cleft current of the junction            -> QoI
-    event_times  (1, n_events)  protocol event times [ms]                -> burst placement
-"""
+"""Resampling and burst helpers for FML data generation."""
 
 import os
 import fnmatch
@@ -328,11 +312,7 @@ def _ina_availability_py(v, dt, out):
     return out
 
 
-# numba compiles the kernel once; both versions give the same values.  cache=True
-# writes the compiled code to NUMBA_CACHE_DIR, which the bash scripts set to a
-# folder outside the package.  A direct call gets the same default here
-# (fml_numba_<user> in the temporary folder; a blank value counts as unset), never
-# numba's __pycache__ next to this file.  It must be set before numba is imported.
+# Keep Numba's cache outside the source tree, including on direct imports.
 if not os.environ.get("NUMBA_CACHE_DIR", "").strip():
     os.environ["NUMBA_CACHE_DIR"] = os.path.join(
         tempfile.gettempdir(), "fml_numba_" + (os.environ.get("USER") or str(os.getuid())))

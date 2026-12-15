@@ -1,37 +1,5 @@
 #!/usr/bin/env python3
-"""
-Train one FML flow map: one mesh, GJ coupling, memory length, data set and seed.
-
-Usage:
-    python train.py --mesh 10 --gj strong [--memlen 50] [--dataset cablemix120_hj] [--seed 1]
-
-run_training.sh starts one such process per model; several share one GPU.
-Folders: FML_WORK_DIR, or FML_DATA_DIR / FML_MODEL_DIR / FML_LOG_DIR /
-FML_EVAL_DIR (see config.py).  The model folder must lie outside the package,
-whose models/ folder (the published maps) is read only (exit 2 otherwise).
-Training knobs, read by config.py with the published recipe as defaults:
-NUM_EPOCHS, CHECKPOINT_EPOCH_INTERVAL, RESUME_TRAINING, COLLAPSE_GUARD_FACTOR,
-COLLAPSE_GUARD_PATIENCE.  FML_REQUIRE_CUDA=1 makes a run without CUDA an error
-instead of a CPU run.
-
-Workflow:
-  1. Take the per-model lock <MODEL_DIR>/<model>.lock (exit 3 if another
-     process holds it).  With RESUME_TRAINING, exit 0 at once when
-     <model>_complete.json already records NUM_EPOCHS epochs.
-  2. Seed torch with --seed, load the training and validation NPZ onto the
-     device, build the FNN, Adam and the exponential LR schedule.
-  3. Resume from the newest <model>_epoch<N>.pth (RESUME_TRAINING, default on).
-  4. Train with the recurrent loss over NUM_RECURRENT steps and validate over
-     NUM_VAL_RECURRENT steps; the collapse guard reloads best_train when the
-     training loss stays far above its best.
-  5. Save best_train / best_val on every improvement, a periodic checkpoint
-     every CHECKPOINT_EPOCH_INTERVAL epochs and, at the end, the completion
-     manifest <model>_complete.json.
-
-Log: <FML_LOG_DIR>/FEM<m>/GJ<gj>/training_log_*.txt, one file per run.
-Exit status: 0 trained or already complete, 1 failure (traceback in the log),
-2 usage or configuration error, 3 locked by another process.
-"""
+"""Train one FML map for a mesh, coupling, data set, memory length, and seed."""
 import argparse
 import fcntl
 import json

@@ -1,21 +1,4 @@
-"""Feed-forward flow-map network (FNN) for the aligned Ctrl-now contract.
-
-QoI history has ``M+1`` samples and Ctrl history has ``M+2`` samples. The last
-Ctrl sample is the known target-time input for the next QoI prediction:
-
-    input   [qoi.reshape(B, -1), ctrl.reshape(B, -1)], NUM_QOI*(M+1) + NUM_CTRL*(M+2) values
-    hidden  Linear -> ReLU for every width of HIDDEN_LAYER_SIZES (4 x 80)
-    output  Linear(80, NUM_QOI) = the next QoI sample, returned as [B, NUM_QOI, 1]
-
-Importing this module sets the torch default dtype to float64: nn.Linear creates
-its parameters in the default dtype, the published checkpoints and the data
-tensors are float64, and utils.py and the evaluation import this module before
-any model, optimiser or tensor exists.
-
-The layer creation order and the module names (hidden_layers.0/2/4/6 and
-fc_delta_out) are those of the published checkpoints, so the same torch seed
-gives the same initial weights and every checkpoint loads with its keys.
-"""
+"""Float64 FNN for the junction flow maps; module names match shipped checkpoints."""
 import torch
 import torch.nn as nn
 

@@ -1,52 +1,5 @@
 #!/usr/bin/env python3
-"""FEM cable runs + pair-clamp VC bursts -> the cablemix120_hj burst set of one key.
-
-The recipe is the plan cablemix120_plan.json next to this script (its _comment
-documents every choice): 120,000 training bursts = 100,000 bursts cut from
-free-running FEM cable runs + 20,000 bursts drawn from the key's pair-clamp VC set
-(s1s2pair_hj, built by generate_vc_data.py); 50 validation bursts and 36 complete
-600-ms test rollouts come from held-out runs.  The cable runs have 50 and 10 cells
-(periodic pacing at six BCLs, and S1-S2 runs sampled around the premature beat); in
-the 10-cell runs every junction lies near the stimulated cell or the sealed end, so
-the training data also cover the boundary conditions.
-
-Sampling per cable source: the requested number of bursts is spread evenly over the
-junctions.  Per junction, a fraction EVENT_FRACTION (the event bursts) starts among
-the 15 % of start positions with the highest score, the rest uniformly over the
-source window; the score of a start is the largest activity (|dIcleft| and |dCtrl|
-increments, activity_scores()) in the predicted part of its burst.
-Ctrl = [phi_L, phi_R, 100*hj_L, 100*hj_R], with h*j reconstructed from phi over the
-whole run (data_processing.ina_availability), exactly as for the VC set.  One
-default_rng(DATA_SEED = 42) drives every draw, in a fixed order: the train sources
-(plan order, files sorted by name, junctions in order), the VC draw, the permutation
-of the train set, then the validation set.
-
-Inputs
-    <CABLE_ROOT>/N50|N10/FEM<m>/<gj>/<run>.mat   cable runs of the MATLAB cable step
-                                                 (-v7.3: t_save, phi, Icleft, stim_times, meta)
-    FML_DATA_DIR/train_data_FEM<m>_GJ<gj>_s1s2pair_hj_nm50_nr5_dt0p02.npz   (VC slice)
-Outputs, in FML_DATA_DIR (names from config.py)
-    {train,val,test}_data_FEM<m>_GJ<gj>_cablemix120_hj_nm50_nr5_dt0p02.npz
-    cablemix120_report_FEM<m>_GJ<gj>.json        QA report: counts per source, held-out
-                                                 check, late-plateau phi_L - phi_R coverage
-Besides qoi [N, 2, L] and ctrl [N, 4, L + 1] the NPZ record their provenance:
-source names relative to CABLE_ROOT (N50/FEM10/strong/BCL400_nb4.mat), the source of
-every train burst (burst_source_index / burst_source_names), the windows, the VC
-slice, cablemix_root and the plan itself (plan_json).
-
-Steps of one call: validate every input (files, meta.dt / dt_save / n_cells / mesh /
-GJ, complete runs, held-out exclusion, the VC NPZ, the plan sums) -> build -> report.
-When a report check fails, the three NPZ are renamed *.bad and the exit status is 1.
-Memory variants and voltage-only variants are never built natively here (that would
-select different bursts); derive_variants.py cuts them from this nm50 set.
-
-Usage:
-    python generate_cablemix_data.py --mesh 10 --gj strong [--validate-only] [--overwrite]
-Environment: FML_WORK_DIR (or FML_DATA_DIR); CABLE_ROOT (default
-$FML_WORK_DIR/fem/cable_runs), read only when the set must be built or validated.
-If the three NPZ exist with a passing report, the step prints 'complete, skipped'.  A usage
-or configuration error (e.g. FML_WORK_DIR or CABLE_ROOT missing) exits 2.
-"""
+"""Build deterministic cablemix120_hj data sets from FEM cable and pair-clamp runs."""
 from __future__ import annotations
 
 import argparse
@@ -793,9 +746,7 @@ def build(plan: dict, config, root: Path, out: dict, n_val: int) -> None:
                        vc_counts=np.array([n for _, n in vcs]))
     vc_source = ";".join(str(p) for p, _ in vcs)
     out["train"].parent.mkdir(parents=True, exist_ok=True)
-    # Write all three to <name>.<pid>.tmp.npz and rename only when every file is complete, so an
-    # interrupted job never leaves a truncated NPZ under a name config.py loads.  np.savez stores
-    # fixed zip member dates, so the bytes depend only on the arrays.
+    # Write temporary archives and rename them after all three are complete.
     tmp = {k: p.with_name(f"{p.name[:-len('.npz')]}.{os.getpid()}.tmp.npz") for k, p in out.items()}
     try:
         np.savez(tmp["train"], qoi=train_q, ctrl=train_c, num_recurrent=np.array(nr),

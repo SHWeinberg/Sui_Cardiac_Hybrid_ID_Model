@@ -65,5 +65,4 @@ PROBE_NAMES=("outside, before the region"
              "slow region, distal"
              "side corridor (path around)"
              "thin layer above the region")
-# =======================================================================================================================
 source "$(dirname -- "${BASH_SOURCE[0]}")/../run_case.sh"

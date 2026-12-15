@@ -70,9 +70,8 @@ def NTHETA(ax, x, y, size=8.0, color=BLACK, ha="center", va="center", sub=True):
     return ax.text(x, y, s, fontsize=size, color=color, ha=ha, va=va, math_fontfamily="stix")
 
 
-# =====================================================================
-#  panel c: FEM ID circuit
-# =====================================================================
+# Panel c: FEM ID circuit
+
 def draw_fem_circuit(ax, show_box=True):
     AxL, AxR = np.array([9.0, 42.0]), np.array([77.0, 42.0])
     rows = [62.0, 42.0, 22.0]
@@ -193,9 +192,8 @@ def draw_fem_circuit(ax, show_box=True):
     T(ax, 70.8, 59.0, r"$I_{\rm cleft,post}^{\,i+\frac{1}{2}}$", color=PURPLE, ha="center", size=FS + 0.2)
 
 
-# =====================================================================
-#  panel d: FML surrogate circuit
-# =====================================================================
+# Panel d: FML surrogate circuit
+
 def draw_fml_circuit(ax):
     AxL, AxR = np.array([9.0, 26.0]), np.array([77.0, 26.0])
     cy0, cy1 = 9.0, 41.0
@@ -349,9 +347,8 @@ def draw_fml_circuit(ax):
     T(ax, xf - 0.9, 48.5, r"$n\rightarrow n{+}1$", size=FS_S - 0.3, color=PURPLE, rotation=90, ha="center")
 
 
-# =====================================================================
-#  assemble
-# =====================================================================
+# Assemble figure
+
 def heading(fig, x, y, letter, title):
     fig.text(x / W, y / H, letter, fontsize=FS_L, fontweight="bold", ha="left", va="baseline")
     fig.text((x + 4.0) / W, y / H, title, fontsize=FS_T, ha="left", va="baseline")

@@ -53,7 +53,6 @@ MODELS=${MODELS:-shipped}      # shipped = the package's models/ (read only) | w
 OUT_DIR=${OUT_DIR:-}           # output folder (blank: this folder)
 OVERWRITE=${OVERWRITE:-0}      # 1 = replace the outputs of an earlier run in OUT_DIR (0: refused)
 PYTHON=${PYTHON:-python}       # Python interpreter
-# ====================================================================================================================
 
 # Numerics (those of the published 1-D runs, numsim.py run1d): h = 0.005 ms, H = 0.02 ms, implicit tolerance
 #   1e-3 mV, fixed orientation, terminal patches of the maps' mesh at both ends, the fast JAX engine in float64 on

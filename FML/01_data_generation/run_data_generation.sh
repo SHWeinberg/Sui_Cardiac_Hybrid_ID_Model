@@ -1,5 +1,4 @@
 #!/bin/bash
-# =============================================================================
 # FML data generation (stage 2 of 4): the NPZ burst sets of the selected keys
 # (FEM mesh x GJ).
 #
@@ -53,7 +52,6 @@
 #
 # Exit status: 0 on success, 2 for a usage or configuration error, otherwise that
 # of the first failing step.
-# =============================================================================
 set -euo pipefail
 
 PYTHON="${PYTHON:-python}"

@@ -1,27 +1,7 @@
-"""
-Training utilities for Flow Map Learning (FML).
+"""Training helpers for FML.
 
-Every NPZ holds aligned Ctrl-now bursts: QoI [N, Q, L] and Ctrl [N, C, L+1]
-start at the same time, and Ctrl has one more sample than QoI.  The extra
-sample is the known target-time input of the flow map.
-
-Contains: logging, NPZ loading, the device-resident batch loader, the model /
-optimizer / loss builders, the recurrent training step, the train / validate
-epochs, the collapse-guard recovery, resume, checkpoints and the completion
-manifest.  train.py is the only caller.
-
-What makes a run bit-reproducible (same torch version, device and thread
-count), and must not change:
-  * float64 throughout: model.py sets the torch default dtype at import, and
-    the NPZ arrays are read as float64;
-  * one torch.randperm(N, device=DEVICE) per epoch; batches of BATCH_SIZE in
-    that order, the last partial batch kept;
-  * loss = mean over the recurrent steps of the MSE of the predicted QoI; the
-    gradient flows through the predicted QoI history, the Ctrl history is the
-    true one (teacher forcing);
-  * clip_grad_norm_(CLIP_GRAD_NORM) before every Adam step;
-  * epoch training loss = device float64 sum of the batch losses / number of
-    batches.
+QoI bursts [N, Q, L] pair with Ctrl bursts [N, C, L+1]. Batch order and loss
+reduction are fixed for reproducibility.
 """
 import copy
 import hashlib
@@ -421,7 +401,7 @@ def run_recurrent_steps(model: nn.Module,
         target_qoi = future_targets[:, :config.NUM_QOI, t]               # [B, Q]
         step_losses.append(criterion(pred.squeeze(-1), target_qoi))
 
-        # --- Update History for Next Step ---
+        # Advance the histories.
         pred_for_hist = pred if is_training else pred.detach()
         current_qoi_hist = torch.cat(
             [current_qoi_hist[:, :, 1:], pred_for_hist], dim=2
@@ -438,13 +418,7 @@ def run_recurrent_steps(model: nn.Module,
 def train_epoch(model: nn.Module, loader: ResidentBatchLoader,
                 optimizer: optim.Optimizer, criterion: nn.Module,
                 config: Config) -> float:
-    """Run a single training epoch; returns the mean of the batch losses.
-
-    The batch losses are summed as a device tensor and read back once per
-    epoch: a per-batch .item() would force a host-device sync every batch.
-    The float64 sum is the same IEEE sequence of additions as a Python float
-    accumulation, so the epoch loss does not depend on this choice.
-    """
+    """Run a training epoch and return the mean batch loss."""
     model.train()
     running_loss = None
 

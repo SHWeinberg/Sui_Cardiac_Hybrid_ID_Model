@@ -1,73 +1,4 @@
-"""Recipe, names and folders of the FML part of the package.
-
-Pure Python (os and pathlib only): no torch, no command line, no side effects at
-import or construction, and no directory is created here.  Every entry script
-puts the FML folder on sys.path and imports this module:
-
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from config import Config
-
-(Numerical_simulation/ loads this file by its path, without changing sys.path.)
-
-It holds
-  * the fixed recipe: flow-map step, recurrence, network, optimiser and seeds;
-  * the naming scheme of every data file, report, checkpoint, manifest, lock file,
-    training log and ensemble (no other file and no bash script builds these
-    names; model_name() and ensemble_stem() give them without any environment);
-  * the shipped models: models/ at the package root holds the published maps,
-    read only, one folder per data set and memory length (SHIPPED_MODEL_GROUPS,
-    shipped_model_dir());
-  * the runtime directories and the FEM input roots.  They come from environment
-    variables, are made absolute (symlinks kept, so stored strings keep the user's
-    spelling) and are refused when they lie inside the package, which holds code
-    and shipped inputs only (the MATLAB inputs and the models, read only).
-
-Data contract: QoI and Ctrl bursts start at the same time, and every Ctrl burst
-holds one more sample than its QoI burst.  The extra sample is the known
-target-time input of the flow map.
-
-Environment
------------
-FML_WORK_DIR    Base folder of everything the pipeline writes; it must lie outside
-                the package.  Required unless every variable below that is needed
-                is set.  Each of them defaults to a folder below FML_WORK_DIR and
-                can be set on its own, e.g. to read existing data:
-                  FML_DATA_DIR    $FML_WORK_DIR/data             NPZ data sets, reports
-                  FML_MODEL_DIR   $FML_WORK_DIR/model            checkpoints, manifests, locks
-                  FML_LOG_DIR     $FML_WORK_DIR/logs             training logs, in FEM<m>/GJ<gj>/
-                  FML_EVAL_DIR    $FML_WORK_DIR/eval             evaluation output
-                  FML_SIM_DIR     $FML_WORK_DIR/numsim           runtime_dir("SIM") only; see runtime_dir()
-                  CABLE_ROOT      $FML_WORK_DIR/fem/cable_runs   FEM cable runs (MATLAB output)
-                  VC_ROOT         $FML_WORK_DIR/fem/vc_cases     pair-clamp VC cases (MATLAB output)
-                  CV_ROOT         $FML_WORK_DIR/fem/cv_reference CV references (MATLAB output)
-Training settings read by Config(); the defaults are the production values:
-  NUM_EPOCHS 60000, CHECKPOINT_EPOCH_INTERVAL 500, RESUME_TRAINING true,
-  COLLAPSE_GUARD_FACTOR 20, COLLAPSE_GUARD_PATIENCE 10 (>= 1: the guard is always on).
-
-Shipped models (read only)
---------------------------
-Config(..., shipped_models=True) reads the maps of its data set and memory
-length from models/<group> (shipped_model_dir()) instead of FML_MODEL_DIR, which
-it then does not need.  Its TF_EVAL_DIR is <FML_EVAL_DIR>/tf_shipped/<dataset>_nm<nm>,
-so results of the shipped maps and of retrained maps never mix, and its
-lock_path() refuses (training never writes into models/).  Every folder the
-pipeline writes stays refused inside the package.
-
-Names
------
-m = mesh, nm = memory length, <tag> = seed_tag(seed):
-  data     {train,val,test}_data_FEM<m>_GJ<gj>_<dataset>_nm<nm>_nr5_dt0p02.npz
-  report   cablemix120_report_FEM<m>_GJ<gj>.json
-  model    FEM<m>_GJ<gj>_VC_<dataset>_nm<nm>_nr5_dt0p02_FNN_hid80-80-80-80_<tag>
-           + _best_val.pth | _best_train.pth | _best_train.json | _epoch<N>.pth
-           | _complete.json | .lock
-  log      training_log_<dataset>_nm<nm>_nr5_dt0p02_<tag>_FNN_<YYYYmmdd_HHMMSS>.txt
-  <tag>    scratch for seed 1, scratch_seed<k> for seed k
-  ensemble ens_FEM<m>_<gj> for seeds 1-5, else ens_FEM<m>_<gj>_seeds<k1>-<k2>-...
-           (ensemble_stem(); evaluation results and closed-loop run folders)
-'VC_' and the scratch tags are fixed parts of the names; every published
-checkpoint carries them.
-"""
+"""Settings, file naming, and runtime paths for the FML pipeline."""
 import os
 from pathlib import Path
 
@@ -77,9 +8,8 @@ from pathlib import Path
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 
 
-# ============================================================================
-# The fixed recipe
-# ============================================================================
+# Fixed recipe
+
 DT = 0.02                    # ms; flow-map step = NPZ sample interval
 DT_TAG = "0p02"              # DT as it appears in names
 NUM_RECURRENT = 5            # recurrent training steps per burst
@@ -172,9 +102,8 @@ _FEM_ROOTS = {"CABLE_ROOT": ("fem", "cable_runs"), "VC_ROOT": ("fem", "vc_cases"
               "CV_ROOT": ("fem", "cv_reference")}
 
 
-# ============================================================================
 # Helpers
-# ============================================================================
+
 def _env(name):
     """Value of an environment variable, or None when it is unset or blank."""
     value = os.environ.get(name, "").strip()
@@ -415,9 +344,8 @@ def _check_kind(kind):
     raise ValueError(f"checkpoint kind must be best_val, best_train or epoch<N>, got {kind!r}")
 
 
-# ============================================================================
-# One map / data set
-# ============================================================================
+# One map per data set
+
 class Config:
     """Recipe, directories and names of one map / data set.
 

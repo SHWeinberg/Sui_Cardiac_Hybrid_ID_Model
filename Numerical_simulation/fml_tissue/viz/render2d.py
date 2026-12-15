@@ -78,10 +78,8 @@ def render_all(run_dir: Path, figures: bool = True, video: bool = True, log=prin
                minimal_text: bool = True) -> list[Path]:
     """Write the figures and the video of the run in ``run_dir`` into that folder; returns the paths written.
 
-    Video settings left at None come from the archive (see the module docstring).  ``until_ms``: the video stops at
-    this simulated time (the figures always use the whole run).  ``minimal_text``: the video carries only the
-    clock, the region labels, the probe cells and the axis labels, in large type (False: also the title, the
-    descriptive subtitle and the pacing footer, in the smaller older type)."""
+    Video settings left at None come from the archive. ``until_ms`` stops the video at that time; figures still
+    use the full run. ``minimal_text=False`` adds the title, subtitle and pacing details to the video."""
     from fml_tissue.viz import video2d
 
     run_dir = Path(run_dir)
@@ -180,9 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--sparse-every-ms", type=float, default=None, help="two-rate video: frame spacing elsewhere")
     p.add_argument("--until-ms", type=float, default=None, help="stop the video at this simulated time")
     p.add_argument("--full-text", action="store_true",
-                   help="write the title, the descriptive subtitle and the pacing footer into the video frames, "
-                        "in the smaller older type (default: the clock, the region labels, the probe cells and "
-                        "the axis labels only, in large type)")
+                   help="include the title, subtitle and pacing details in the video")
     p.add_argument("--before-divergence", action="store_true",
                    help="stop the video at the last frame before a divergence: walking back from the last "
                         "stored frame, the last frame in which no unstimulated cell exceeds 45 mV")

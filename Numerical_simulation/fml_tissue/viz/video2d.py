@@ -88,19 +88,11 @@ def region_phrase(key: str) -> str:
 
 
 def region_short(key: str) -> str:
-    """The shortest label that still tells the two regions apart: the part before the first comma of the run's
-    label, i.e. the junction geometry ("dp/dip 50/50 nm") without the gap-junction class, which both regions of
-    a run share."""
+    """Return the geometry part of a region label, before the first comma."""
     return region_phrase(key).partition(",")[0].strip()
 
 
-# Text of the videos.  A video carries only what cannot be read off the picture: the clock, which region is
-# which, which cell each probe trace belongs to, and the axis and colour-bar labels.  Everything descriptive
-# (the geometry of the run, the pacing protocol, how much simulated time one second of video covers) belongs in
-# the caption of the video, not burnt into its frames, where it is read once and then crowds every frame.  The
-# sizes below are for the 12.8 x 7.2 in frame.  They are about 1.3-1.5x the sizes of the still figures: readable
-# when the video is played in a small window, without crowding the panels.  Keep them in step with VIDEO_FONT in
-# viz/render3d.py, so that the two supplementary videos carry text of the same weight.
+# Video labels are larger than still labels; keep them matched to viz/render3d.py.
 VIDEO_FONT = {"clock": 18, "axis": 14, "tick": 12, "legend": 13, "cbar": 14, "region": 14}
 
 

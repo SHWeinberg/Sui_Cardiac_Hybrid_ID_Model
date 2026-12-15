@@ -115,7 +115,6 @@ meta.rest_offset_1 = m1.rest_offset;   meta.rest_offset_2 = m2.rest_offset;
 meta.max_step = max(abs(diff(cmd, 1, 2)), [], 2).';   % mV per solver step
 end
 
-% ============================================================================
 function c = delayed(t, t_ext, Ve, lag)
 %DELAYED  c(t) = Ve(t - lag) on grid t, padded with Ve(1) (the resting level) for t < lag.
 s = t - lag;

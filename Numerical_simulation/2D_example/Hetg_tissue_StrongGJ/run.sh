@@ -48,5 +48,4 @@ OUTSIDE_MESH=1                       # mesh outside the disk: 1 = dp/dip 10/10 n
 INSIDE_MESH=31                        # mesh of the disk: 31 = dp/dip 50/50 nm (mesh 4 of the manuscript)
 GJ=strong                                # gap-junction coupling: strong (735 nS)
 FIG_TITLE="Strong coupling: same disk of mesh 4, mesh 1 elsewhere"
-# =======================================================================================================================
 source "$(dirname -- "${BASH_SOURCE[0]}")/../run_case.sh"

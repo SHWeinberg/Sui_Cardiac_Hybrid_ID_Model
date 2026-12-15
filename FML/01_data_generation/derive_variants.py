@@ -1,33 +1,5 @@
 #!/usr/bin/env python3
-"""Ablation variants of a key's cablemix120_hj nm50 set, cut as exact slices (no new sampling).
-
-    memory variants    cablemix120_hj nm<k>   qoi[:, :, 50-k:], ctrl[:, :, 50-k:]
-    voltage-only       cablemix120 nm<k>      qoi[:, :, 50-k:], ctrl[:, :2, 50-k:]
-                                              (the h*j channels dropped: Ctrl = [phi_L, phi_R])
-
-A burst stores qoi (N, 2, nm + nr + 1) and ctrl (N, C, nm + nr + 2), with the extra
-Ctrl sample at the end.  Dropping the first (50 - k) samples of both gives exactly
-the layout of a native nm<k> burst whose prediction targets (the last nr qoi
-samples, and the last nr + 1 ctrl samples) are bit-identical to the nm50 burst:
-only the visible history is shorter, and every variant holds the same bursts.
-The same holds for val (nr 15) and the complete test trajectories (nr 30000).  A
-derived test trajectory therefore starts (50 - k) * 0.02 ms after the nm50 one;
-no time-offset member is stored (the teacher-forced evaluation counts time from
-the first sample of each rollout, see FML/03_evaluation).
-
-Each output keeps every member of its nm50 source, with qoi, ctrl and num_memory
-replaced, and appends its provenance:
-    memory variants   derived_from (resolved source path), derived_from_sha256, derived_slice
-    voltage-only      ctrl_channels ['phi_L', 'phi_R'], derived_from, derived_slice
-
-Usage:
-    python derive_variants.py --mesh 1 --gj strong weak [--hj-memlen 25 12 0]
-                              [--vonly-memlen 50 25 12 0] [--overwrite]
-Input and output folder: FML_DATA_DIR (default $FML_WORK_DIR/data); names from config.py.
-Existing outputs are skipped unless --overwrite; every file written is read back
-and checked against its source slice (exit status 1 on a mismatch).  A usage or
-configuration error (e.g. FML_WORK_DIR missing or inside the package) exits 2.
-"""
+"""Create memory and voltage-only ablations by slicing cablemix120_hj data."""
 import argparse
 import hashlib
 import os

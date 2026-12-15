@@ -1,81 +1,5 @@
 #!/usr/bin/env python3
-"""Teacher-forced (TF) test of the FML junction maps: K-seed ensembles and single seeds.
-
-What is evaluated
------------------
-The network alone, without the cable solver.  The true Ctrl of a FEM run (phi_L, phi_R and, for the _hj data
-sets, 100 h*j_L, 100 h*j_R) drives the junction map, which predicts the QoI Icleft (left and right side of the
-junction) autoregressively; the prediction is compared with the true Icleft.  A key is one mesh x GJ coupling.
-Its rollouts are those of the test NPZ of the data set (config.Config(...).TEST_FILE); for the 120k recipe these
-are 36 rollouts of 600 ms (10- and 50-cell cables, BCL 300 and 200 ms, several junctions).  The members are the
-best_val checkpoints of the selected seeds (config.Config(...).checkpoint_path('best_val', seed)), read from
-FML_MODEL_DIR or, with --shipped-models, from the package's read-only models/ folder (the published maps,
-config.shipped_model_dir).
-
-Rollout convention (M = --memlen)
-  history   true QoI samples 0..M (M+1 samples) and true Ctrl samples 0..M+1 (M+2 samples);
-  step t    input = (QoI window [t, t+M+1), Ctrl window [t, t+M+2)) -> QoI sample M+1+t.  The prediction joins the
-            QoI history; Ctrl always comes from the data (teacher forcing).  Every step of the test set is rolled
-            out (n_rec = 30000 steps of 0.02 ms for the 120k recipe).
-  rel-L2    ||pred - ref||_F / ||ref||_F over both sides and all predicted steps;
-  RMSE      sqrt(MSE) in uA (the NPZ holds the raw FEM Icleft: qoi_scale_factor 1, no normalisation);
-  per side  rel-L2 and max |err| of the left (q1) and right (q2) side.
-Summary statistics use the rollouts with a finite prediction and rel-L2; non-finite rollouts are counted.
-
-Ensemble = Churchill, Manns, Chen & Xiu, J. Comput. Phys. 474 (2023) 111842, Eq. 3.13: at every step all K
-members receive the same shared history, their K outputs are averaged and the average is appended to the shared
-history (one trajectory per rollout, not the mean of K independent rollouts).  Ensemble spread = std of the K
-member outputs at every step of the ensemble rollout (ddof = 1).  The same loop also rolls every member out alone
-on its own history (single-seed baselines), so ensemble and seeds are scored on identical data.  The rollouts are
-batched; CPU, float64, eval mode.
-
-Outputs, in --out-dir (default <FML_EVAL_DIR>/tf/<dataset>_nm<memlen>; with --shipped-models
-<FML_EVAL_DIR>/tf_shipped/<dataset>_nm<memlen>, so the results of the shipped and of retrained maps never mix).
-<stem> = config.ensemble_stem: ens_FEM<m>_<gj>, followed by _seeds<k1>-<k2>-... when the seed list is not
-1,2,3,4,5 (e.g. ens_FEM10_strong_seeds1), so other ensembles never overwrite the 5-seed results.
-  <stem>.json          provenance (sha256 / mtime / final flag of every member checkpoint, test NPZ), per-rollout
-                       metrics of the ensemble and of every seed, spread, per-key summary, timing.  Written last
-                       (atomically), so its presence means the key is finished.
-  <stem>.csv           one row per rollout: rel-L2 and RMSE (uA) of the ensemble and of each seed, per-side
-                       ensemble rel-L2, ensemble max |err|, spread RMS / max.
-  <stem>.png           per-rollout rel-L2 (ensemble vs seeds) and a few rollouts: true Icleft vs ensemble (both
-                       sides) and |error| vs spread.  Headed by the junction geometry (dp / dip in nm) and the GJ
-                       label; the figure text never names FEM (checked before saving).
-  arrays/<stem>_arrays.npz   ensemble prediction (float64) + spread (float32) [+ seed predictions, float32, with
-                       --save-arrays all]; t_ms, source names, seeds.  The reference is the test NPZ.  t_ms counts
-                       from the first sample of the test rollout (see the comment at t_ms for memlen < 50).
-  summary_tf<sfx>.csv / .md / .png   all keys of this data set and memory length: mean / median / max rel-L2 of
-                       the ensemble and of each seed (<sfx> = the seed suffix of the stem).
-  logs/<stem>.log      per-key log of a child process of the parallel driver.
-
-Resumability: a key is skipped when its JSON belongs to the same data set and memory length, is complete, lists
-the same seeds, and the sha256 of every member checkpoint in the model folder read (FML_MODEL_DIR, or models/ with
---shipped-models) still equals the recorded one; otherwise the key is stale and recomputed.  --overwrite
-recomputes every key.  Finality: a member is final when its <name>_complete.json lists the same best_val sha256;
-with --require-final a key with a non-final member is neither evaluated nor counted as done.  --status prints the
-state of every selected key and exits 0 iff all of them are done.
-
-Parallel driver: with --jobs J > 1 and several keys, the CPU affinity of this process is split into J disjoint
-blocks of --threads cores (wrapping if there are too few), and every key runs in a child process (this script,
-with an explicit argument list) pinned to one block; the summary is rebuilt once at the end, and the exit status
-is 0 iff every key finished.  With one key or --jobs 1 the keys run in this process.
-
-Reproducibility: one thread per key (--threads 1, the default) and the batched [2N]-row layout (ensemble rows
-first, also for K = 1) give the published TF numbers bit for bit from the maps that made them, with torch 2.8.0 on
-the same CPU type.  For FEM16 strong and FEM31 strong the published TF numbers came from another set of five maps,
-which is not shipped in full, so --shipped-models gives other numbers for these two keys (models/README.md).
-Other thread counts or batch sizes agree to round-off only (rel-L2 about 1e-14).  Runtime: about 70 s per key on
-one core.
-
-Usage (FML_WORK_DIR set; run_evaluation.sh is the example script)
-  python ensemble_tf_eval.py --mesh 10 --gj strong
-  python ensemble_tf_eval.py --jobs 12 --require-final                    # all 12 keys, one core each
-  python ensemble_tf_eval.py --status --require-final                     # exit 0 iff all 12 keys are done
-  python ensemble_tf_eval.py --mesh 1 --dataset cablemix120 --memlen 0 --jobs 2   # voltage-only maps, no memory
-  python ensemble_tf_eval.py --mesh 16 --gj strong --seeds 1,2,3          # another ensemble, its own stem
-  python ensemble_tf_eval.py --mesh 10 --gj strong --shipped-models       # the published maps in models/
-  python ensemble_tf_eval.py --summary-only
-"""
+"""Evaluate FML maps on held-out trajectories with teacher forcing."""
 from __future__ import annotations
 
 import argparse
@@ -112,9 +36,7 @@ _SRC_RE = re.compile(r"N(?P<cells>\d+)/[^/]+/[^/]+/BCL(?P<bcl>\d+)_nb(?P<nb>\d+)
 np = torch = FNN = None
 
 
-# =====================================================================================================================
-# small helpers (no torch)
-# =====================================================================================================================
+# Small helpers (no torch)
 
 def now_iso():
     return _dt.datetime.now().isoformat(timespec="seconds")
@@ -288,9 +210,7 @@ def key_state(cfg, seeds, out_dir, require_final=False):
     return "done", d
 
 
-# =====================================================================================================================
-# torch side
-# =====================================================================================================================
+# Torch code
 
 def lazy_imports(threads):
     """numpy, torch and the FNN of model.py, imported once the OMP/MKL thread variables are set.  Importing
@@ -457,9 +377,7 @@ def stats(rows, label):
             "n_nonfinite": len(rows) - len(ok)}
 
 
-# =====================================================================================================================
-# plots (PNG only; the figure text names the junction geometry, never FEM)
-# =====================================================================================================================
+# Plots
 
 def _style():
     import matplotlib
@@ -645,9 +563,7 @@ def plot_summary(path, entries, seed_labels):
     plt.close(fig)
 
 
-# =====================================================================================================================
-# one key
-# =====================================================================================================================
+# One key
 
 def evaluate_key(mesh, gj, a, threads, cpus):
     cfg = Config(mesh, gj, a.memlen, a.dataset, shipped_models=a.shipped_models)
@@ -815,9 +731,7 @@ def evaluate_key(mesh, gj, a, threads, cpus):
     return "done"
 
 
-# =====================================================================================================================
-# all keys: status, summary, parallel driver
-# =====================================================================================================================
+# All keys: status, summary, and parallel driver
 
 def build_summary(out_dir, cfg, seeds, log=print):
     """summary_tf<sfx>.csv / .md / .png over the per-key JSONs of one data set, memory length and seed list.
